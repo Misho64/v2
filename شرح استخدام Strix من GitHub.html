@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>شرح استخدام Strix من GitHub</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#5b6475;--ac:#4f46e5;--bd:#e3e6ee;--code:#0f172a;--codetx:#e2e8f0;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1118;--card:#171b26;--tx:#eceff6;--mut:#9aa3b5;--ac:#8b85ff;--bd:#272d3c;--code:#05070c;--codetx:#e2e8f0}}
+:root[data-theme="dark"]{--bg:#0e1118;--card:#171b26;--tx:#eceff6;--mut:#9aa3b5;--ac:#8b85ff;--bd:#272d3c;--code:#05070c;--codetx:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;line-height:1.9}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+header{text-align:center;padding:28px 0 8px}
+h1{margin:0 0 8px;font-size:1.8rem}
+header p{margin:0;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px 18px;margin:16px 0}
+h2{margin:0 0 8px;font-size:1.2rem;color:var(--ac)}
+p{margin:6px 0}
+pre{direction:ltr;text-align:left;background:var(--code);color:var(--codetx);padding:12px 14px;border-radius:10px;overflow-x:auto;margin:10px 0;font-size:.9rem;line-height:1.6}
+code{direction:ltr;unicode-bidi:isolate;font-family:Consolas,Menlo,monospace}
+p code,li code{background:var(--bg);padding:1px 6px;border-radius:6px;border:1px solid var(--bd);font-size:.88rem}
+ul,ol{padding-inline-start:22px;margin:6px 0}
+.warn{border-color:#d97706;background:color-mix(in srgb,#d97706 10%,var(--card))}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px}
+.links a{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--ac);color:#fff;text-decoration:none;font-weight:600}
+footer{text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>🦉 شرح استخدام Strix</h1>
+<p>أداة مفتوحة المصدر بتستخدم وكلاء ذكاء اصطناعي لفحص تطبيقاتك واكتشاف الثغرات الأمنية</p>
+</header>
+
+<section class="warn">
+<h2>⚠️ تنبيه مهم</h2>
+<p>اختبر بس الأنظمة اللي تملكها أو معاك إذن صريح تختبرها. المسؤولية القانونية على المستخدم.</p>
+</section>
+
+<section>
+<h2>1) إيه هي Strix؟</h2>
+<p>Strix مشروع على GitHub (<code>usestrix/strix</code>) بيشتغل كأنه فريق «هاكرز» بالذكاء الاصطناعي: بيفحص الكود أو الموقع، بيجرّب هجمات حقيقية، ويطلع لك تقرير بالثغرات اللي لقاها وإزاي تصلحها.</p>
+</section>
+
+<section>
+<h2>2) المتطلبات</h2>
+<ul>
+<li><strong>Docker</strong> شغّال على جهازك (بيستخدمه كبيئة معزولة للفحص).</li>
+<li><strong>Python 3.12</strong> أو أحدث.</li>
+<li><strong>مفتاح API</strong> من مزوّد نموذج ذكاء اصطناعي (OpenAI مثلًا)، أو نموذج محلي.</li>
+</ul>
+</section>
+
+<section>
+<h2>3) التثبيت</h2>
+<p>الطريقة الرسمية (سكربت):</p>
+<pre>curl -sSL https://strix.ai/install | bash</pre>
+<p>أو عن طريق pipx:</p>
+<pre>pipx install strix-agent</pre>
+<p>تتأكد إن التثبيت نجح:</p>
+<pre>strix --version</pre>
+</section>
+
+<section>
+<h2>4) إعداد النموذج (LLM)</h2>
+<p>لازم تحدد النموذج والمفتاح قبل أول تشغيل:</p>
+<pre>export STRIX_LLM="openai/gpt-5"
+export LLM_API_KEY="your-api-key"</pre>
+<p>صيغة اسم النموذج: <code>مزوّد/نموذج</code>. وغيّر القيم لحاجة تناسب حسابك.</p>
+</section>
+
+<section>
+<h2>5) أول فحص</h2>
+<pre>strix --target ./app-directory</pre>
+<p>أول مرة هيسحب صورة Docker الخاصة بالـ sandbox تلقائيًا، فهياخد وقت شوية. النتائج بتتحفظ في مجلد <code>strix_runs/&lt;run-name&gt;</code>.</p>
+</section>
+
+<section>
+<h2>6) أمثلة الاستخدام</h2>
+<p><strong>فحص مجلد كود محلي:</strong></p>
+<pre>strix --target ./app-directory</pre>
+<p><strong>مراجعة أمنية لمستودع GitHub:</strong></p>
+<pre>strix --target https://github.com/org/repo</pre>
+<p><strong>فحص موقع شغّال (Black-box):</strong></p>
+<pre>strix --target https://your-app.com</pre>
+<p><strong>أكتر من هدف مع بعض (كود + موقع):</strong></p>
+<pre>strix -t https://github.com/org/app -t https://your-app.com</pre>
+<p><strong>قائمة أهداف من ملف (هدف في كل سطر):</strong></p>
+<pre>strix --target-list ./targets.txt</pre>
+<p><strong>تعليمات مخصصة للتركيز على نقطة معينة:</strong></p>
+<pre>strix --target api.your-app.com --instruction "Focus on business logic flaws and IDOR vulnerabilities"</pre>
+</section>
+
+<section>
+<h2>7) خيارات مفيدة</h2>
+<ul>
+<li><code>-t</code> / <code>--target</code>: الهدف (مجلد، رابط GitHub، أو موقع).</li>
+<li><code>--instruction</code>: توجيه مخصص للوكلاء.</li>
+<li><code>--scan-mode quick</code>: فحص سريع.</li>
+<li><code>-n</code>: وضع غير تفاعلي (مناسب للأتمتة). بيطلع الأداة بكود غير صفري لو لقت ثغرات.</li>
+</ul>
+<pre>strix -n --target https://your-app.com</pre>
+</section>
+
+<section>
+<h2>8) التشغيل في GitHub Actions</h2>
+<p>تقدر تفحص كل Pull Request تلقائيًا:</p>
+<pre>name: strix-penetration-test
+on:
+  pull_request:
+jobs:
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install Strix
+        run: curl -sSL https://strix.ai/install | bash
+      - name: Run Strix
+        env:
+          STRIX_LLM: ${{ secrets.STRIX_LLM }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+        run: strix -n -t ./ --scan-mode quick</pre>
+<p>خزّن المفتاح في <strong>GitHub Secrets</strong> ومتكتبوش جوه الملف أبدًا.</p>
+</section>
+
+<section>
+<h2>9) نصايح</h2>
+<ul>
+<li>نماذج الذكاء الاصطناعي المدفوعة ممكن تكلّف، فجرّب على مشروع صغير الأول.</li>
+<li>راجع الثغرات المكتشفة بنفسك قبل الإصلاح.</li>
+<li>التفاصيل الكاملة والتحديثات في الدوكيومنتيشن الرسمية: <a href="https://docs.strix.ai" style="color:var(--ac)">docs.strix.ai</a></li>
+</ul>
+</section>
+
+<section>
+<h2>📲 تابعني</h2>
+<div class="links">
+<a href="https://www.tiktok.com/@misho_64" target="_blank" rel="noopener">TikTok</a>
+<a href="https://www.instagram.com/misho_64" target="_blank" rel="noopener">Instagram</a>
+<a href="https://t.me/misho_64" target="_blank" rel="noopener">Telegram</a>
+</div>
+</section>
+
+<footer><p>© misho_64</p></footer>
+</main>
+</body>
+</html>
